@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Fitting Room · a measurement card</title>
+<meta name="theme-color" content="#151109">
+<meta name="apple-mobile-web-app-title" content="couturelf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂</text></svg>">
 <style>
   /* ── palette ─────────────────────────────────────────── */
@@ -210,6 +215,8 @@
   .btn.primary:hover{ background:var(--gold-2); border-color:var(--gold-2) }
   .btn.ghost{ border-color:transparent; color:var(--muted); letter-spacing:.18em }
   .btn.ghost:hover{ background:transparent; color:var(--rose) }
+  .download{ color:var(--muted); font-size:12px; text-underline-offset:.2em }
+  .download:hover{ color:var(--gold-2) }
 
   footer{
     margin-top:56px; text-align:center; color:var(--muted); font-size:12px; font-style:italic;
@@ -514,6 +521,7 @@
     <button class="btn primary" id="copyBtn" type="button">Copy the card</button>
     <button class="btn" id="printBtn" type="button">Print</button>
     <button class="btn ghost" id="clearBtn" type="button">Start over</button>
+    <a class="download" id="downloadPage" href="index.html" download="couturelf.html" hidden>Download this page</a>
   </div>
 
   <footer>measure twice, cut once</footer>
@@ -700,7 +708,11 @@ let saveT = null, savedT = null;
 function save(){
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch {
+      return;
+    }
     const s = $('#saved');
     s.classList.add('show');
     clearTimeout(savedT);
@@ -821,13 +833,25 @@ function bind(){
     if (saved && saved.v === 1) state = Object.assign(state, saved);
   } catch {}
   $('#who').value = state.name;
-  $('#when').value = state.date || new Date().toISOString().slice(0, 10);
+  // Local calendar date (toISOString is UTC, which is already tomorrow on a US evening)
+  const now = new Date(), pad = n => String(n).padStart(2, '0');
+  $('#when').value = state.date || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   state.date = $('#when').value;
   $('#noteBox').value = state.notes;
   MEASUREMENTS.forEach(m => { if (state.vals[m.k]) refs[m.k].input.value = state.vals[m.k]; });
   unitLabels(); progress(); bind(); paint();
   save();   // persist the autofilled date so a later session doesn't silently re-date the card
 })();
+
+if (location.protocol === 'http:' || location.protocol === 'https:'){
+  $('#downloadPage').hidden = false;
+  if ('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  if (navigator.storage?.persist){
+    navigator.storage.persist().catch(() => {});
+  }
+}
 </script>
 </body>
 </html>
