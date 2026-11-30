@@ -4,7 +4,7 @@ couturelf is a measure book for home sewists, people ordering custom clothes, ta
 
 **[Open couturelf](https://servicedaemon.github.io/couturelf/)**
 
-<p align="center"><img src="docs/screenshot.jpg" alt="couturelf: the measuring figure beside the list of measurements, with a few filled in" width="760"></p>
+<p align="center"><img src="docs/screenshot.jpg" alt="couturelf: the measure book with two people and their dated cards, above the measuring figure and the list of measurements" width="760"></p>
 
 The ten measurements marked ★ are the core set: if you only have time for ten, take those. Lengths are measured from a ribbon tied at the natural waist, and everything is a body measurement with no ease added, which is what most pattern drafters and tailors expect. The card says so at the bottom, so whoever receives it knows how it was taken.
 
