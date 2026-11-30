@@ -25,7 +25,7 @@
 
 <p align="center"><b><a href="https://servicedaemon.github.io/couturelf/">Open couturelf</a></b></p>
 
-Taking body measurements at home is harder than it looks. Where exactly does the tape go for "front waist length"? How tight is snug? Do you measure over a bra? And once you have the numbers, they end up in a notes app with no units, no date and no hint of how they were taken, so the person sewing for you has to guess. couturelf walks you through a full set of 29 tailoring measurements with a figure that lights up the line you're on and a note on how to take each one. It keeps a measure book of everyone you measure, with a dated, labelled card for each fitting, and turns any card into plain text a tailor or pattern drafter can use as is.
+Taking body measurements at home is harder than it looks. Where exactly does the tape go for "front waist length"? How tight is snug? Do you measure over a bra? And once you have the numbers, they end up in a notes app with no units, no date and no hint of how they were taken, so the person sewing for you has to guess. couturelf lays out a full set of 29 tailoring measurements, each with a note on where the tape goes, beside a figure that lights up the line you're on. It keeps a measure book of everyone you measure, with a dated, labelled card for each fitting, and turns any card into plain text a tailor or pattern drafter can use as is.
 
 <p align="center">
   <img src="docs/screenshot.jpg" alt="couturelf on a laptop: the measure book with two people and their dated cards, above the measuring figure and the list of measurements" width="600">
@@ -43,7 +43,7 @@ Taking body measurements at home is harder than it looks. Where exactly does the
 - **Copy the card** as plain text, ready to paste into a message to your tailor (example below).
 - **Print** a filled card, or a blank worksheet with fill-in lines to measure on paper.
 - **Book files.** Save the whole book to a file and open it on another device to bring everyone with you.
-- **Works offline and installs like an app** on phones and computers.
+- **Installs like an app** on phones and computers, and works offline once you've opened it online one time.
 - **Private.** Everything stays in your browser. No account, no server, no tracking.
 
 ## Installation
@@ -109,7 +109,7 @@ Opening a file adds what's in it. Save a fresh book file after you remove someon
 A few circumferences, like waist and hip, are manageable with a mirror. Most of the rest, especially shoulder width, nape to waist and anything across the back, need a second pair of hands.
 
 **Why tie a ribbon at the waist?**
-It marks your natural waist (the narrowest point, where you crease when you bend sideways) and stays put while you measure. Half the lengths start from it, so every length on the card shares one starting point.
+It marks your natural waist (the narrowest point, where you crease when you bend sideways) and stays put while you measure. Many of the lengths start from it, so they share one starting point.
 
 **Does it add ease?**
 No. Every number is a body measurement, and the card says so. The person making the clothes adds ease for the fit and fabric they have in mind.
