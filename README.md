@@ -134,5 +134,5 @@ There's no build step: `index.html` holds the whole app, `sw.js` is the offline 
 
 [MIT](LICENSE). Use it however you like; keep the notice.
 
-- Made by [Ava Bellpepper](https://github.com/servicedaemon)
+- Made by [HaecceitasElf](https://github.com/servicedaemon)
 - Engineering collaboration: Claude (Anthropic) and Codex (OpenAI)
