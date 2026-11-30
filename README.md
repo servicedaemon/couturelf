@@ -130,6 +130,9 @@ Yes, and open source under the MIT license.
 
 There's no build step: `index.html` holds the whole app, `sw.js` is the offline worker and `manifest.webmanifest` makes it installable. The service worker refreshes its offline copy of the page on every online visit. Bump the cache version in `sw.js` when you change the icons or the manifest.
 
-## License
+## License and credits
 
-[MIT](LICENSE)
+[MIT](LICENSE). Use it however you like; keep the notice.
+
+- Made by [Ava Bellpepper](https://github.com/servicedaemon)
+- Engineering collaboration: Claude (Anthropic) and Codex (OpenAI)
