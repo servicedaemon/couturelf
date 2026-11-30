@@ -708,14 +708,18 @@ let saveT = null, savedT = null;
 function save(){
   clearTimeout(saveT);
   saveT = setTimeout(() => {
+    const s = $('#saved');
+    clearTimeout(savedT);
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
     } catch {
+      // Stays visible until a save works, so nobody loses a card unknowingly.
+      s.textContent = 'not saved on this device';
+      s.classList.add('show');
       return;
     }
-    const s = $('#saved');
+    s.textContent = 'saved ✓';
     s.classList.add('show');
-    clearTimeout(savedT);
     savedT = setTimeout(() => s.classList.remove('show'), 1400);
   }, 300);
 }
@@ -846,7 +850,9 @@ function bind(){
 if (location.protocol === 'http:' || location.protocol === 'https:'){
   $('#downloadPage').hidden = false;
   if ('serviceWorker' in navigator){
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').catch(error => {
+      console.warn('Could not register the couturelf service worker', error);
+    });
   }
   if (navigator.storage?.persist){
     navigator.storage.persist().catch(() => {});

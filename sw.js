@@ -31,20 +31,38 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
-  // The page is the whole app: fetch it fresh when online and keep that
-  // copy as the offline fallback, so offline users get the last version
-  // they saw instead of the one from the first install.
+  // The page is the whole app. Online, fetch it fresh and keep that copy as
+  // the offline fallback (only the app page itself, never a screenshot or
+  // LICENSE opened directly). On weak signal, serve the saved copy after
+  // 3.5s while the network response still refreshes it in the background.
   if (request.mode === 'navigate'){
-    event.respondWith(fetch(request).then(async response => {
-      if (response.ok && response.type === 'basic'){
+    const { pathname } = new URL(request.url);
+    const cached = caches.open(CACHE_NAME)
+      .then(cache => cache.match(INDEX_URL))
+      .catch(() => undefined);
+    const network = fetch(request);
+
+    event.waitUntil(network.then(async response => {
+      const contentType = response.headers.get('content-type') || '';
+      if (response.ok && response.type === 'basic' &&
+          (pathname === new URL(self.registration.scope).pathname ||
+           pathname === new URL(INDEX_URL).pathname) &&
+          contentType.toLowerCase().includes('text/html')){
+        const copy = response.clone();
         const cache = await caches.open(CACHE_NAME);
-        await cache.put(INDEX_URL, response.clone());
+        await cache.put(INDEX_URL, copy);
       }
-      return response;
-    }).catch(async () => {
-      const cache = await caches.open(CACHE_NAME);
-      return (await cache.match(INDEX_URL)) || Response.error();
-    }));
+    }).catch(() => {}));
+
+    const preferred = network.then(async response =>
+      response.status >= 500 ? (await cached) || response : response
+    ).catch(async () => (await cached) || Response.error());
+
+    let timer;
+    const timeout = new Promise(resolve => {
+      timer = setTimeout(async () => resolve((await cached) || preferred), 3500);
+    });
+    event.respondWith(Promise.race([preferred, timeout]).finally(() => clearTimeout(timer)));
     return;
   }
 
