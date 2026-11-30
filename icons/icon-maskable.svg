@@ -1,0 +1,62 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#241c10"/>
+      <stop offset="1" stop-color="#0d0904"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.30" r="0.62">
+      <stop offset="0" stop-color="#c9a25e" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#c9a25e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d6a0"/>
+      <stop offset="0.5" stop-color="#cda864"/>
+      <stop offset="1" stop-color="#a8772f"/>
+    </linearGradient>
+    <linearGradient id="goldTape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4e0b2"/>
+      <stop offset="1" stop-color="#c89a52"/>
+    </linearGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#tile)"/>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- dress form -->
+  <g>
+    <!-- base -->
+    <ellipse cx="512" cy="872" rx="104" ry="24" fill="url(#gold)"/>
+    <ellipse cx="512" cy="866" rx="104" ry="24" fill="#0d0904"/>
+    <ellipse cx="512" cy="860" rx="104" ry="24" fill="url(#gold)"/>
+    <!-- pole -->
+    <rect x="498" y="720" width="28" height="132" rx="8" fill="url(#gold)"/>
+    <!-- neck -->
+    <path d="M486,286 q26,-20 52,0 l-4,34 q-22,-12 -44,0 Z" fill="url(#gold)"/>
+    <!-- torso -->
+    <path d="M512,312
+             C 580,312 622,352 622,408
+             C 622,460 598,478 596,520
+             C 594,566 616,612 648,656
+             C 620,716 568,740 512,740
+             C 456,740 404,716 376,656
+             C 408,612 430,566 428,520
+             C 426,478 402,460 402,408
+             C 402,352 444,312 512,312 Z"
+          fill="url(#gold)"/>
+    <!-- princess seam hint -->
+    <path d="M512,330 C 500,430 500,540 512,724" fill="none" stroke="#8a5e22" stroke-opacity="0.45" stroke-width="3"/>
+  </g>
+
+  <!-- draped tape measure -->
+  <g stroke-linecap="round" fill="none">
+    <!-- ink separation under the tape -->
+    <path d="M598,360 C 560,470 470,520 392,612" stroke="#0d0904" stroke-width="58"/>
+    <!-- gold band -->
+    <path d="M598,360 C 560,470 470,520 392,612" stroke="url(#goldTape)" stroke-width="44"/>
+    <!-- tick marks -->
+    <path d="M598,360 C 560,470 470,520 392,612" stroke="#5a3d16" stroke-opacity="0.85" stroke-width="6" stroke-dasharray="2 26"/>
+    <!-- metal end tab -->
+    <rect x="360" y="600" width="46" height="30" rx="7" transform="rotate(38 383 615)" fill="#e9ddc4" stroke="#7a5a22" stroke-width="3"/>
+  </g>
+</svg>

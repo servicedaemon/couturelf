@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fitting Room · a measurement card</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂</text></svg>">
+<style>
+  /* ── palette ─────────────────────────────────────────── */
+  :root{
+    --ink:    #151109;
+    --ink-2:  #1d1810;
+    --ink-3:  #272014;
+    --ivory:  #ede3cf;
+    --muted:  #a09277;
+    --gold:   #c9a25e;
+    --gold-2: #e8c98a;
+    --rose:   #c08484;
+    --line:   rgba(212,175,110,.16);
+    --line-2: rgba(212,175,110,.34);
+    --fig-body: rgba(237,227,207,.85);
+    --mline:  .25;            /* resting opacity of measurement lines */
+    --serif:  "Didot","Bodoni 72","Playfair Display",Georgia,serif;
+    --sans:   "Avenir Next","Avenir","Optima","Gill Sans",sans-serif;
+    --mono:   "Monaspace Neon","SF Mono",ui-monospace,Menlo,monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0 }
+  html{ scroll-behavior:smooth }
+  body{
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.5;
+    background-image:
+      radial-gradient(1100px 500px at 50% -10%, rgba(201,162,94,.07), transparent 70%),
+      radial-gradient(900px 600px at 50% 115%, rgba(0,0,0,.55), transparent 60%);
+    background-attachment:fixed;
+  }
+  /* grain */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* garment-label frame */
+  body::after{
+    content:""; position:fixed; inset:12px; z-index:1; pointer-events:none;
+    border:1px solid var(--line); opacity:.9;
+  }
+
+  .page{ position:relative; z-index:2; max-width:1060px; margin:0 auto; padding:56px 36px 80px }
+
+  /* ── header ──────────────────────────────────────────── */
+  header{ margin-bottom:34px }
+  .eyebrow{
+    font-size:11px; letter-spacing:.42em; text-transform:uppercase; color:var(--gold);
+    display:flex; align-items:center; gap:14px;
+  }
+  .eyebrow::after{ content:""; flex:0 0 64px; border-top:1px solid var(--line-2) }
+  h1{
+    font-family:var(--serif); font-weight:400; font-size:clamp(40px,6vw,64px);
+    letter-spacing:.01em; margin:10px 0 4px; color:var(--ivory);
+  }
+  h1 em{ font-style:italic; color:var(--gold-2) }
+  .sub{ color:var(--muted); font-size:14px; letter-spacing:.04em; max-width:62ch }
+  .sub b{ color:var(--ivory); font-weight:500 }
+
+  /* ── meta row ────────────────────────────────────────── */
+  .meta{
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap:22px;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:16px 2px; margin-bottom:26px;
+  }
+  .field{ display:flex; flex-direction:column; gap:4px }
+  .field label{ font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--muted) }
+  .field input{
+    background:transparent; border:none; border-bottom:1px solid var(--line-2);
+    color:var(--ivory); font-family:var(--serif); font-size:19px; padding:2px 2px 4px;
+    min-width:120px; outline:none; transition:border-color .2s;
+    color-scheme:dark;
+  }
+  .field input:focus{ border-color:var(--gold) }
+
+  .units{ display:flex; align-items:stretch; border:1px solid var(--line-2); border-radius:2px; overflow:hidden; width:max-content }
+  .units button{
+    background:transparent; border:none; color:var(--muted); font-family:var(--mono);
+    font-size:12px; letter-spacing:.12em; padding:7px 14px; cursor:pointer; transition:all .2s;
+  }
+  .units button+button{ border-left:1px solid var(--line-2) }
+  .units button.on{ background:var(--gold); color:var(--ink); font-weight:600 }
+  .unit-note{ font-size:10.5px; color:var(--muted); margin-top:5px; letter-spacing:.02em }
+
+  .progress{ margin-left:auto; min-width:230px }
+  .progress .label{
+    display:flex; justify-content:space-between; font-size:10px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:7px;
+  }
+  .progress .label .saved{ color:var(--gold-2); opacity:0; transition:opacity .4s; text-transform:none; letter-spacing:.05em }
+  .progress .label .saved.show{ opacity:1 }
+  .tape{
+    position:relative; height:14px; border:1px solid var(--line-2); border-radius:2px;
+    background:
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10%),
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 2.5%) bottom / 100% 45% no-repeat;
+    overflow:hidden;
+  }
+  .tape .fill{
+    position:absolute; inset:0 auto 0 0; width:0%;
+    background:linear-gradient(90deg, rgba(201,162,94,.5), var(--gold));
+    transition:width .5s cubic-bezier(.4,0,.2,1); mix-blend-mode:screen;
+  }
+
+  /* ── tips ────────────────────────────────────────────── */
+  details.tips{
+    border:1px solid var(--line); background:rgba(29,24,16,.6); border-radius:2px;
+    padding:14px 18px; margin-bottom:30px;
+  }
+  details.tips summary{
+    cursor:pointer; list-style:none; font-family:var(--serif); font-size:17px; color:var(--gold-2);
+    display:flex; align-items:center; gap:10px;
+  }
+  details.tips summary::-webkit-details-marker{ display:none }
+  details.tips summary::before{ content:"✂"; font-size:14px; color:var(--gold) }
+  details.tips[open] summary{ margin-bottom:10px }
+  details.tips ul{ list-style:none; columns:2; column-gap:34px; font-size:13px; color:var(--muted) }
+  details.tips li{ padding:4px 0 4px 16px; position:relative; break-inside:avoid }
+  details.tips li::before{ content:"·"; position:absolute; left:2px; color:var(--gold) }
+  details.tips li b{ color:var(--ivory); font-weight:500 }
+
+  /* ── stage layout ────────────────────────────────────── */
+  .stage{ display:grid; grid-template-columns:minmax(300px,380px) 1fr; gap:44px; align-items:start }
+  .figure-panel{ position:sticky; top:20px }
+  .fig-wrap{ border:1px solid var(--line); background:rgba(29,24,16,.45); border-radius:2px; padding:6px }
+  svg.fig{ display:block; width:100%; height:auto }
+
+  .legend{
+    display:flex; gap:16px; justify-content:center; font-size:10.5px; color:var(--muted);
+    letter-spacing:.06em; padding:9px 0 3px;
+  }
+  .legend span{ display:flex; align-items:center; gap:6px }
+  .legend i{ display:inline-block; width:18px; border-top:1.6px solid var(--gold); opacity:.8 }
+  .legend i.dash{ border-top-style:dashed }
+  .legend .star{ color:var(--gold-2); font-style:normal }
+
+  .caption{
+    border:1px solid var(--line); border-top:2px solid var(--gold);
+    background:rgba(39,32,20,.55); border-radius:2px;
+    padding:14px 16px; margin-top:12px; min-height:122px;
+  }
+  .caption .cgroup{ font-size:9.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--muted) }
+  .caption .cname{ font-family:var(--serif); font-size:21px; color:var(--gold-2); margin:2px 0 6px }
+  .caption .cname .star{ font-size:13px; vertical-align:.25em }
+  .caption .chow{ font-size:13px; color:var(--ivory); opacity:.85; line-height:1.55 }
+
+  /* ── measurement list ────────────────────────────────── */
+  .group{ margin-bottom:30px }
+  .group-head{
+    display:flex; align-items:baseline; gap:12px; margin-bottom:6px;
+    border-bottom:1px solid var(--line-2); padding-bottom:7px;
+  }
+  .group-head .num{ font-family:var(--serif); font-style:italic; color:var(--gold); font-size:15px }
+  .group-head h2{
+    font-size:12.5px; font-weight:600; letter-spacing:.3em; text-transform:uppercase; color:var(--ivory);
+  }
+  .group-head .count{ margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--muted) }
+
+  .m-row{
+    padding:10px 10px 11px 14px; border-left:2px solid transparent; cursor:default;
+    transition:background .2s, border-color .2s;
+  }
+  .m-row + .m-row{ border-top:1px dashed rgba(212,175,110,.10) }
+  .m-row.active{ background:rgba(201,162,94,.07); border-left-color:var(--gold) }
+  .m-line{ display:flex; align-items:baseline }
+  .m-line label{ font-family:var(--serif); font-size:17.5px; color:var(--ivory); cursor:pointer; white-space:nowrap }
+  .m-line .star{ color:var(--gold-2); font-size:12px; vertical-align:.25em; margin-left:5px }
+  .m-line .leader{ flex:1; border-bottom:1px dotted var(--line-2); margin:0 12px; transform:translateY(-4px) }
+  .m-line .entry{ display:flex; align-items:baseline; gap:7px }
+  .m-line input{
+    width:5.6ch; background:transparent; border:none; border-bottom:1px solid var(--line-2);
+    color:var(--gold-2); font-family:var(--mono); font-size:16.5px; text-align:right;
+    padding:0 2px 3px; outline:none; transition:border-color .2s;
+  }
+  .m-line input:focus{ border-color:var(--gold) }
+  .m-line input::-webkit-outer-spin-button,
+  .m-line input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0 }
+  .m-line input[type=number]{ -moz-appearance:textfield; appearance:textfield }
+  .m-line .u{ font-family:var(--mono); font-size:11px; color:var(--muted); width:2.4ch }
+  .m-row .how{ font-size:12.5px; color:var(--muted); margin-top:3px; max-width:54ch; line-height:1.5 }
+
+  /* ── notes & actions ─────────────────────────────────── */
+  .notes{ margin:6px 0 26px }
+  .notes label{ font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--muted) }
+  .notes textarea{
+    display:block; width:100%; min-height:84px; margin-top:8px; resize:vertical;
+    background:rgba(29,24,16,.6); border:1px solid var(--line); border-radius:2px;
+    color:var(--ivory); font-family:var(--sans); font-size:13.5px; line-height:1.55;
+    padding:12px 14px; outline:none; transition:border-color .2s;
+  }
+  .notes textarea:focus{ border-color:var(--gold) }
+
+  .actions{ display:flex; flex-wrap:wrap; gap:12px; align-items:center }
+  .btn{
+    font-family:var(--sans); font-size:12px; font-weight:600; letter-spacing:.22em; text-transform:uppercase;
+    background:transparent; color:var(--gold-2); border:1px solid var(--gold); border-radius:2px;
+    padding:11px 22px; cursor:pointer; transition:all .2s;
+  }
+  .btn:hover{ background:var(--gold); color:var(--ink) }
+  .btn.primary{ background:var(--gold); color:var(--ink) }
+  .btn.primary:hover{ background:var(--gold-2); border-color:var(--gold-2) }
+  .btn.ghost{ border-color:transparent; color:var(--muted); letter-spacing:.18em }
+  .btn.ghost:hover{ background:transparent; color:var(--rose) }
+
+  footer{
+    margin-top:56px; text-align:center; color:var(--muted); font-size:12px; font-style:italic;
+    letter-spacing:.06em;
+  }
+  footer::before{ content:"✂"; display:block; color:var(--gold); font-style:normal; margin-bottom:8px; opacity:.7 }
+
+  .toast{
+    position:fixed; left:50%; bottom:34px; transform:translateX(-50%) translateY(16px);
+    background:var(--ink-3); border:1px solid var(--gold); color:var(--ivory);
+    font-size:13px; letter-spacing:.04em; padding:11px 22px; border-radius:2px;
+    opacity:0; pointer-events:none; transition:all .35s cubic-bezier(.4,0,.2,1); z-index:50;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0) }
+
+  /* ── figure: silhouette + measurement lines ──────────── */
+  .fig .body{ stroke:var(--fig-body); stroke-width:1.6; fill:none; stroke-linecap:round; stroke-linejoin:round }
+  .fig .ground{ stroke:var(--line-2); stroke-width:1 }
+
+  .fig .meas .vis{ stroke:var(--gold); stroke-width:1.3; fill:none; opacity:var(--mline); transition:opacity .2s, stroke-width .2s; stroke-linecap:round }
+  .fig .meas .vis.dot{ fill:var(--gold); stroke:none }
+  .fig .meas.back .vis{ stroke-dasharray:4 4 }
+  .fig .meas .hit{ stroke:transparent; stroke-width:16; fill:none; cursor:pointer; pointer-events:stroke }
+  .fig .meas ellipse.hit, .fig .meas .hit.area{ fill:rgba(0,0,0,0); pointer-events:all }
+  .fig .meas.active .vis{ opacity:1; stroke-width:2.2; stroke:var(--gold-2); filter:drop-shadow(0 0 5px rgba(232,201,138,.55)) }
+  .fig .meas.active .vis.dot{ fill:var(--gold-2); stroke:none }
+
+  /* entrance: figure draws itself, lines fade up after */
+  @media (prefers-reduced-motion: no-preference){
+    .fig .body{ stroke-dasharray:1; stroke-dashoffset:1; animation:draw 1.4s cubic-bezier(.45,0,.25,1) forwards }
+    #measLayer{ opacity:0; animation:fadein .9s ease 1.15s forwards }
+    .m-row, .group-head{ opacity:0; animation:rise .55s ease forwards }
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0 } }
+  @keyframes fadein{ to{ opacity:1 } }
+  @keyframes rise{ from{ opacity:0; transform:translateY(7px) } to{ opacity:1; transform:none } }
+
+  /* ── responsive ──────────────────────────────────────── */
+  @media (max-width:840px){
+    .page{ padding:36px 18px 60px }
+    .stage{ grid-template-columns:1fr }
+    .figure-panel{ position:static; max-width:340px; margin:0 auto }
+    details.tips ul{ columns:1 }
+    .progress{ min-width:100%; margin-left:0 }
+  }
+
+  /* ── print: ivory card / worksheet ───────────────────── */
+  @media print{
+    :root{
+      --ink:#f7f1e3; --ink-2:#f7f1e3; --ink-3:#f0e8d5;
+      --ivory:#2a2316; --muted:#6f6450; --gold:#8a6f3c; --gold-2:#6e5526;
+      --line:rgba(90,70,35,.35); --line-2:rgba(90,70,35,.5);
+      --fig-body:rgba(42,35,22,.9); --mline:.5;
+    }
+    body{ background:var(--ink) !important; background-image:none; font-size:10pt }
+    body::before, body::after{ display:none }
+    .page{ max-width:none; padding:0 }
+    .units, .unit-note, .progress, details.tips, .caption, .legend, .actions, .toast{ display:none !important }
+    .meta{ border:none; padding:6px 0 }
+    .stage{ display:block }
+    .figure-panel{ position:static; width:62mm; margin:0 auto 4mm }
+    .fig-wrap{ border:none; background:none; padding:0 }
+    .list-panel{ columns:2; column-gap:9mm }
+    .group{ break-inside:avoid-column; margin-bottom:5mm }
+    .m-row{ padding:3pt 0; border-left:none; break-inside:avoid }
+    .m-line label{ font-size:10.5pt }
+    .m-line input{ color:var(--ivory); border-bottom:1px dotted var(--line-2); font-size:10pt }
+    .m-row .how{ font-size:7.3pt; line-height:1.35 }
+    .notes textarea{ background:none; border:1px solid var(--line-2); color:var(--ivory) }
+    footer{ margin-top:8mm }
+    .fig .body{ animation:none !important; stroke-dasharray:none !important; stroke-dashoffset:0 !important }
+    #measLayer, .m-row, .group-head{ opacity:1 !important; animation:none !important }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="eyebrow">Made to Measure</div>
+    <h1>The <em>Fitting</em> Room</h1>
+    <p class="sub">A complete tailoring measurement card, taken at home with a soft tape. Fill it in, then <b>copy the card</b> and hand it to whoever is making the clothes.</p>
+  </header>
+
+  <div class="meta">
+    <div class="field">
+      <label for="who">Measuring</label>
+      <input id="who" type="text" value="" placeholder="Name" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="when">Date taken</label>
+      <input id="when" type="date">
+    </div>
+    <div class="field">
+      <label id="unitsLabel">Units</label>
+      <div class="units" role="group" aria-labelledby="unitsLabel">
+        <button id="uIn" class="on" type="button">in</button>
+        <button id="uCm" type="button">cm</button>
+      </div>
+      <div class="unit-note">switching converts anything you've typed</div>
+    </div>
+    <div class="progress">
+      <div class="label"><span id="progLabel">0 of 29 taken</span><span class="saved" id="saved">saved ✓</span></div>
+      <div class="tape"><div class="fill" id="progFill"></div></div>
+    </div>
+  </div>
+
+  <details class="tips" open>
+    <summary>Before you start: how to measure well</summary>
+    <ul>
+      <li><b>Use a soft sewing tape,</b> not the metal kind. Snug against the body, never tight: you should fit one finger underneath.</li>
+      <li><b>Tie a ribbon or thin elastic at the natural waist first</b> and leave it on. It sits at the narrowest point, where the body creases when bending sideways. Half the lengths below are taken from this ribbon.</li>
+      <li><b>Measure over fitted underwear.</b> If a bra will be worn under the finished clothes, measure in that one. Different bra, different bust.</li>
+      <li><b>Circumferences stay parallel to the floor</b> all the way around. Check the back in a mirror.</li>
+      <li><b>Natural posture:</b> standing relaxed, arms down, breathing normally. No sucking in, no bracing.</li>
+      <li><b>This is a two-person job.</b> Most of these are nearly impossible to take accurately on yourself.</li>
+      <li><b>Write fit preferences in the notes</b> at the bottom: likes high waists, hates tight cuffs, wants room in the shoulder. Drafters love this.</li>
+      <li><b>★ marks the core set.</b> If you only take ten, take those ten.</li>
+    </ul>
+  </details>
+
+  <div class="stage">
+
+    <aside class="figure-panel">
+      <div class="fig-wrap">
+        <svg class="fig" viewBox="0 0 380 780" xmlns="http://www.w3.org/2000/svg" aria-label="Figure with measurement lines">
+
+          <!-- ── silhouette (left half, mirrored) ── -->
+          <g id="halfL">
+            <path class="body" pathLength="1" d="M178,94 C177,106 176,114 174,122"/>
+            <path class="body" pathLength="1" d="M174,122 C152,128 130,136 118,152 C115,160 120,168 127,177 C123,189 123,198 126,207 C131,222 135,229 139,236 C144,252 146,266 146,282 C146,298 140,306 134,318 C128,331 124,341 124,352 C125,371 138,383 161,388 C171,390 182,391 190,391"/>
+            <path class="body" pathLength="1" d="M125,358 C126,395 127,415 128,430 C132,470 137,492 140,512 C137,530 136,544 137,556 C140,590 146,628 152,656"/>
+            <path class="body" pathLength="1" d="M190,392 C186,408 182,420 180,430 C177,468 175,492 174,512 C175,530 176,544 176,556 C175,590 173,626 172,656"/>
+            <path class="body" pathLength="1" d="M152,656 C150,668 145,676 137,686 L186,686 C177,677 173,668 172,656"/>
+            <path class="body" pathLength="1" d="M118,152 C100,200 92,248 88,292 C84,330 80,365 78,398"/>
+            <path class="body" pathLength="1" d="M127,177 C116,220 108,258 104,294 C100,330 96,366 94,400"/>
+            <ellipse class="body" pathLength="1" cx="86" cy="426" rx="11" ry="20" transform="rotate(7 86 426)"/>
+          </g>
+          <g id="halfR"><!-- explicit mirror of halfL: <use> clones don't reliably pick up document CSS -->
+            <path class="body" pathLength="1" d="M202,94 C203,106 204,114 206,122"/>
+            <path class="body" pathLength="1" d="M206,122 C228,128 250,136 262,152 C265,160 260,168 253,177 C257,189 257,198 254,207 C249,222 245,229 241,236 C236,252 234,266 234,282 C234,298 240,306 246,318 C252,331 256,341 256,352 C255,371 242,383 219,388 C209,390 198,391 190,391"/>
+            <path class="body" pathLength="1" d="M255,358 C254,395 253,415 252,430 C248,470 243,492 240,512 C243,530 244,544 243,556 C240,590 234,628 228,656"/>
+            <path class="body" pathLength="1" d="M190,392 C194,408 198,420 200,430 C203,468 205,492 206,512 C205,530 204,544 204,556 C205,590 207,626 208,656"/>
+            <path class="body" pathLength="1" d="M228,656 C230,668 235,676 243,686 L194,686 C203,677 207,668 208,656"/>
+            <path class="body" pathLength="1" d="M262,152 C280,200 288,248 292,292 C296,330 300,365 302,398"/>
+            <path class="body" pathLength="1" d="M253,177 C264,220 272,258 276,294 C280,330 284,366 286,400"/>
+            <ellipse class="body" pathLength="1" cx="294" cy="426" rx="11" ry="20" transform="rotate(-7 294 426)"/>
+          </g>
+          <ellipse class="body" pathLength="1" cx="190" cy="24" rx="11" ry="9"/>
+          <ellipse class="body" pathLength="1" cx="190" cy="60" rx="28" ry="33"/>
+          <path class="body ground" pathLength="1" d="M118,694 L262,694"/>
+
+          <!-- ── measurement lines (gold) ── -->
+          <g id="measLayer">
+
+            <g class="meas" data-key="neck">
+              <ellipse class="vis" cx="190" cy="116" rx="22" ry="6"/>
+              <ellipse class="hit" cx="190" cy="116" rx="26" ry="11"/>
+            </g>
+            <g class="meas" data-key="bust">
+              <ellipse class="vis" cx="190" cy="206" rx="67" ry="9"/>
+              <ellipse class="hit" cx="190" cy="206" rx="70" ry="13"/>
+            </g>
+            <g class="meas" data-key="underbust">
+              <ellipse class="vis" cx="190" cy="236" rx="54" ry="8"/>
+              <ellipse class="hit" cx="190" cy="236" rx="58" ry="12"/>
+            </g>
+            <g class="meas" data-key="waist">
+              <ellipse class="vis" cx="190" cy="282" rx="47" ry="8"/>
+              <ellipse class="hit" cx="190" cy="282" rx="51" ry="12"/>
+            </g>
+            <g class="meas" data-key="highhip">
+              <ellipse class="vis" cx="190" cy="318" rx="57" ry="8"/>
+              <ellipse class="hit" cx="190" cy="318" rx="61" ry="12"/>
+            </g>
+            <g class="meas" data-key="hip">
+              <ellipse class="vis" cx="190" cy="352" rx="67" ry="9"/>
+              <ellipse class="hit" cx="190" cy="352" rx="71" ry="13"/>
+            </g>
+
+            <g class="meas" data-key="shoulderw">
+              <path class="vis" d="M118,146 L262,146 M118,141 L118,151 M262,141 L262,151"/>
+              <path class="hit" d="M118,146 L262,146"/>
+            </g>
+            <g class="meas" data-key="frontw">
+              <path class="vis" d="M142,186 L238,186"/>
+              <path class="hit" style="stroke-width:10" d="M142,186 L238,186"/>
+            </g>
+            <g class="meas back" data-key="backw">
+              <path class="vis" d="M134,198 L246,198"/>
+              <path class="hit" style="stroke-width:10" d="M134,198 L246,198"/>
+            </g>
+            <g class="meas back" data-key="napewaist">
+              <path class="vis" d="M190,128 L190,278 M185,128 L195,128 M185,278 L195,278"/>
+              <path class="hit" d="M190,128 L190,278"/>
+            </g>
+            <g class="meas" data-key="frontlen">
+              <path class="vis" d="M178,130 C170,160 165,184 166,208 C167,236 172,258 178,281"/>
+              <path class="hit" d="M178,130 C170,160 165,184 166,208 C167,236 172,258 178,281"/>
+            </g>
+            <g class="meas" data-key="bustspan">
+              <circle class="vis dot" cx="164" cy="206" r="2.6"/>
+              <circle class="vis dot" cx="216" cy="206" r="2.6"/>
+              <path class="vis" d="M164,206 L216,206"/>
+              <path class="hit" d="M160,206 L220,206"/>
+            </g>
+            <g class="meas" data-key="shoulderapex">
+              <path class="vis" d="M174,128 L164,204"/>
+              <path class="hit" d="M174,128 L164,204"/>
+            </g>
+            <g class="meas" data-key="armscye">
+              <ellipse class="vis" cx="120" cy="168" rx="12" ry="19" transform="rotate(-15 120 168)"/>
+              <ellipse class="hit" cx="120" cy="168" rx="16" ry="23" transform="rotate(-15 120 168)"/>
+            </g>
+
+            <g class="meas" data-key="sleeve">
+              <path class="vis" d="M109,150 C91,198 83,246 79,290 C75,330 71,366 69,398"/>
+              <circle class="vis dot" cx="109" cy="150" r="2.4"/>
+              <circle class="vis dot" cx="69" cy="398" r="2.4"/>
+              <path class="hit" d="M109,150 C91,198 83,246 79,290 C75,330 71,366 69,398"/>
+            </g>
+            <g class="meas" data-key="bicep">
+              <ellipse class="vis" cx="112" cy="215" rx="13" ry="4.5" transform="rotate(-12 112 215)"/>
+              <ellipse class="hit" cx="112" cy="215" rx="17" ry="10" transform="rotate(-12 112 215)"/>
+            </g>
+            <g class="meas" data-key="wrist">
+              <ellipse class="vis" cx="86" cy="399" rx="8" ry="3.5" transform="rotate(-8 86 399)"/>
+              <ellipse class="hit" cx="86" cy="399" rx="13" ry="9" transform="rotate(-8 86 399)"/>
+            </g>
+
+            <g class="meas" data-key="waisthip">
+              <path class="vis" d="M137,284 C129,306 121,330 115,353"/>
+              <path class="hit" d="M137,284 C129,306 121,330 115,353"/>
+            </g>
+            <g class="meas" data-key="waistknee">
+              <path class="vis" d="M123,285 C104,340 98,430 117,510"/>
+              <path class="hit" d="M123,285 C104,340 98,430 117,510"/>
+            </g>
+            <g class="meas" data-key="outseam">
+              <path class="vis" d="M245,284 C256,310 264,332 267,354 C266,400 258,460 251,514 C246,565 241,610 239,688"/>
+              <circle class="vis dot" cx="245" cy="284" r="2.4"/>
+              <circle class="vis dot" cx="239" cy="688" r="2.4"/>
+              <path class="hit" d="M245,284 C256,310 264,332 267,354 C266,400 258,460 251,514 C246,565 241,610 239,688"/>
+            </g>
+            <g class="meas" data-key="inseam">
+              <path class="vis" d="M195,393 C197,470 196,580 195,656"/>
+              <path class="hit" d="M195,393 C197,470 196,580 195,656"/>
+            </g>
+            <g class="meas" data-key="rise">
+              <path class="vis" d="M230,284 L230,387 M222,387 L238,387"/>
+              <path class="hit" d="M230,284 L230,387"/>
+            </g>
+            <g class="meas back" data-key="crotchlen">
+              <path class="vis" d="M190,286 L190,386"/>
+              <path class="hit" d="M190,286 L190,386"/>
+            </g>
+            <g class="meas" data-key="thigh">
+              <ellipse class="vis" cx="154" cy="428" rx="27" ry="6.5"/>
+              <ellipse class="hit" cx="154" cy="428" rx="31" ry="11"/>
+            </g>
+            <g class="meas" data-key="knee">
+              <ellipse class="vis" cx="157" cy="512" rx="18" ry="5"/>
+              <ellipse class="hit" cx="157" cy="512" rx="22" ry="10"/>
+            </g>
+            <g class="meas" data-key="calf">
+              <ellipse class="vis" cx="156" cy="556" rx="20" ry="5.5"/>
+              <ellipse class="hit" cx="156" cy="556" rx="24" ry="10"/>
+            </g>
+            <g class="meas" data-key="ankle">
+              <ellipse class="vis" cx="162" cy="650" rx="11" ry="4"/>
+              <ellipse class="hit" cx="162" cy="650" rx="16" ry="9"/>
+            </g>
+
+            <g class="meas" data-key="height">
+              <path class="vis" d="M334,30 L334,690 M326,30 L342,30 M326,690 L342,690"/>
+              <path class="hit" d="M334,30 L334,690"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="legend">
+        <span><i></i> front</span>
+        <span><i class="dash"></i> hidden or on the back</span>
+        <span><em class="star">★</em> core set</span>
+      </div>
+      <div class="caption" id="caption">
+        <div class="cgroup">the fitting room</div>
+        <div class="cname">Where shall we begin?</div>
+        <div class="chow">Hover or tap any gold line on the figure, or any row in the list, and I will tell you exactly how to take it.</div>
+      </div>
+    </aside>
+
+    <section class="list-panel" id="groups"><!-- rows render here --></section>
+  </div>
+
+  <div class="notes">
+    <label for="noteBox">Fit notes for the maker</label>
+    <textarea id="noteBox" placeholder="Posture, preferences, asymmetries, bra size if helpful… e.g. likes a high waist, left shoulder sits slightly lower, wants room to move in the arms."></textarea>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="copyBtn" type="button">Copy the card</button>
+    <button class="btn" id="printBtn" type="button">Print</button>
+    <button class="btn ghost" id="clearBtn" type="button">Start over</button>
+  </div>
+
+  <footer>measure twice, cut once</footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ──────────────────────────────────────────────────────────
+   The measurement set. Edit freely: each entry is one row,
+   and `how` is the instruction shown in the list + caption.
+   star:true marks the core ten. side:'back' draws dashed.
+   ────────────────────────────────────────────────────────── */
+const MEASUREMENTS = [
+  // I · around the body
+  { k:'neck',      g:'around', label:'Neck',          how:'Around the base of the neck, right where a collar would sit. Slip one finger under the tape so it is not strangling.' },
+  { k:'bust',      g:'around', label:'Bust',          star:true, how:'Around the fullest part of the bust, tape level with the floor all the way around. Arms down, breathing normally.' },
+  { k:'underbust', g:'around', label:'Underbust',     star:true, how:'Snug around the ribcage, directly under the bust.' },
+  { k:'waist',     g:'around', label:'Natural waist', star:true, how:'Around the waist ribbon: the narrowest point, where the body creases when bending sideways. Relaxed, not sucked in.' },
+  { k:'highhip',   g:'around', label:'High hip',      how:'Around the hip bones, roughly 3 to 4 inches below the waist ribbon.' },
+  { k:'hip',       g:'around', label:'Hip',           star:true, how:'Around the fullest part of the seat, feet together. Keep the tape level; check it from the side.' },
+
+  // II · bodice & back
+  { k:'shoulderw',    g:'bodice', label:'Shoulder width',         star:true, how:'Across the back, from the bony point of one shoulder to the other. Poke around for the bone at the shoulder tip, you will find it.' },
+  { k:'frontw',       g:'bodice', label:'Front width',            how:'Across the front from one arm fold to the other, level with the middle of the armhole, above the fullest part of the bust.' },
+  { k:'backw',        g:'bodice', label:'Back width',             side:'back', how:'Across the back from one arm fold to the other, at the level of the mid armhole. This is the room a bodice needs for reaching forward.' },
+  { k:'napewaist',    g:'bodice', label:'Nape to waist',          star:true, side:'back', how:'Tip the head forward; the bump at the base of the neck is the nape. Run the tape down the spine to the waist ribbon.' },
+  { k:'frontlen',     g:'bodice', label:'Front length',           how:'From the high point of the shoulder, right where a shoulder seam would meet the neck, down over the fullest part of the bust to the waist ribbon.' },
+  { k:'bustspan',     g:'bodice', label:'Bust point to point',    how:'Straight across from one bust point to the other, tape held flat, not following the curve. Slightly awkward, very useful: it places the darts.' },
+  { k:'shoulderapex', g:'bodice', label:'Shoulder to bust point', how:'From the high point of the shoulder (same spot front length starts) straight down to the bust point.' },
+  { k:'armscye',      g:'bodice', label:'Armhole (arm root)',     how:'Around the very top of the arm where it meets the body: over the bony tip of the shoulder and snug up into the armpit. The drafter shapes the armhole from this.' },
+
+  // III · arms
+  { k:'sleeve', g:'arms', label:'Sleeve length', star:true, how:'From the shoulder bone, over a slightly bent elbow, to the wrist bone. The bend matters: straight-arm sleeves come out short.' },
+  { k:'bicep',  g:'arms', label:'Bicep',         star:true, how:'Around the fullest part of the upper arm, arm relaxed and hanging.' },
+  { k:'wrist',  g:'arms', label:'Wrist',         how:'Around the wrist, just over the wrist bone.' },
+
+  // IV · legs & rise
+  { k:'waisthip',  g:'legs', label:'Waist to hip',   how:'Down the side, from the waist ribbon to the fullest part of the hip. Tells the drafter how deep the curve is.' },
+  { k:'waistknee', g:'legs', label:'Waist to knee',  how:'Down the side from the waist ribbon to the middle of the kneecap. This is what sets skirt and dress lengths.' },
+  { k:'outseam',   g:'legs', label:'Waist to floor', star:true, how:'Down the side from the waist ribbon to the floor, no shoes. Hems get cut from this later.' },
+  { k:'inseam',    g:'legs', label:'Inseam',         how:'From the very top of the inner thigh straight down to the ankle bone. Easiest cheat: measure a pair of pants that already fit, laid flat.' },
+  { k:'rise',      g:'legs', label:'Rise (seated)',  how:'Sit on a hard chair. Measure straight down the side from the waist ribbon to the seat of the chair. This is what makes pants comfortable or cruel.' },
+  { k:'crotchlen', g:'legs', label:'Crotch length',  how:'From the waist ribbon at center front, down through the legs, up to the waist ribbon at center back. Slightly undignified and completely optional, but a trouser drafter will be thrilled.' },
+  { k:'thigh',     g:'legs', label:'Thigh',          how:'Around the fullest part of one thigh, usually just below the seat.' },
+  { k:'knee',      g:'legs', label:'Knee',           how:'Around the knee, standing, leg straight.' },
+  { k:'calf',      g:'legs', label:'Calf',           how:'Around the fullest part of the calf.' },
+  { k:'ankle',     g:'legs', label:'Ankle',          how:'Around the ankle, just above the ankle bone.' },
+
+  // V · overall
+  { k:'height', g:'overall', label:'Height', star:true, how:'Standing against a wall, no shoes, heels touching the wall. Pencil mark at the crown, then measure the wall.' },
+  { k:'weight', g:'overall', label:'Weight', isWeight:true, how:'Optional. Some drafters like it for judging how fabric will hang. Skip freely.' },
+];
+
+const GROUPS = [
+  ['around',  'I',   'Around the Body'],
+  ['bodice',  'II',  'Bodice & Back'],
+  ['arms',    'III', 'Arms'],
+  ['legs',    'IV',  'Legs & Rise'],
+  ['overall', 'V',   'Overall'],
+];
+
+const STORE_KEY = 'fitting-room:v1';
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+let state = { v:1, units:'in', name:'', date:'', notes:'', vals:{} };
+const refs = {};   // k -> { row, input }
+
+/* tiny DOM helper: el(tag, className, textContent) */
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+/* ── render rows ── */
+function renderRows(){
+  const host = $('#groups');
+  let i = 0;
+  GROUPS.forEach(([gk, num, title]) => {
+    const group = el('div', 'group');
+    group.dataset.group = gk;
+
+    const head = el('div', 'group-head');
+    head.style.animationDelay = (0.1 + i * 0.035) + 's';
+    head.append(el('span', 'num', num), el('h2', null, title));
+    const count = el('span', 'count');
+    count.dataset.count = gk;
+    head.append(count);
+    group.append(head);
+
+    MEASUREMENTS.filter(m => m.g === gk).forEach(m => {
+      i++;
+      const row = el('div', 'm-row');
+      row.dataset.key = m.k;
+      row.style.animationDelay = (0.15 + i * 0.035) + 's';
+
+      const line = el('div', 'm-line');
+      const label = el('label', null, m.label);
+      label.htmlFor = 'in-' + m.k;
+      if (m.star) label.append(el('span', 'star', '★'));
+
+      const entry = el('span', 'entry');
+      const input = el('input');
+      input.id = 'in-' + m.k;
+      input.type = 'number';
+      input.inputMode = 'decimal';
+      input.step = '0.1';
+      input.min = '0';
+      input.autocomplete = 'off';
+      const unit = el('span', 'u');
+      unit.dataset.u = m.isWeight ? 'w' : 'l';
+      entry.append(input, unit);
+
+      line.append(label, el('span', 'leader'), entry);
+      row.append(line, el('p', 'how', m.how));
+      group.append(row);
+      refs[m.k] = { row, input };
+    });
+
+    host.append(group);
+  });
+}
+
+/* ── caption + two-way highlight ── */
+const captionEl = $('#caption');
+let focusKey = null, hoverKey = null;
+
+function setCaption(group, name, how, star){
+  captionEl.replaceChildren(
+    el('div', 'cgroup', group),
+    (() => {
+      const n = el('div', 'cname', name);
+      if (star) n.append(' ', el('span', 'star', '★'));
+      return n;
+    })(),
+    el('div', 'chow', how)
+  );
+}
+
+function paint(){
+  const k = hoverKey || focusKey;
+  MEASUREMENTS.forEach(m => refs[m.k].row.classList.toggle('active', m.k === k));
+  $$('.fig .meas').forEach(g => g.classList.toggle('active', g.dataset.key === k));
+  if (!k){
+    setCaption('the fitting room', 'Where shall we begin?',
+      'Hover or tap any gold line on the figure, or any row in the list, and I will tell you exactly how to take it.');
+    return;
+  }
+  const m = MEASUREMENTS.find(m => m.k === k);
+  const [, num, title] = GROUPS.find(g => g[0] === m.g);
+  setCaption(`${num} · ${title}${m.side === 'back' ? ' · taken on the back' : ''}`, m.label, m.how, m.star);
+}
+
+/* ── units ── */
+const L = { in:'in', cm:'cm' }, W = { in:'lb', cm:'kg' };
+function unitLabels(){
+  $$('.u').forEach(u => u.textContent = (u.dataset.u === 'w' ? W : L)[state.units]);
+  $('#uIn').classList.toggle('on', state.units === 'in');
+  $('#uCm').classList.toggle('on', state.units === 'cm');
+}
+function setUnits(next){
+  if (next === state.units) return;
+  const f  = next === 'cm' ? 2.54 : 1 / 2.54;
+  const fw = next === 'cm' ? 0.453592 : 1 / 0.453592;
+  MEASUREMENTS.forEach(m => {
+    const input = refs[m.k].input;
+    const v = parseFloat(input.value);
+    if (!isNaN(v)){
+      const c = v * (m.isWeight ? fw : f);
+      // pounds round to whole; everything else to 0.1 — keeps lb↔kg round-trips from drifting
+      input.value = String(m.isWeight && next === 'in' ? Math.round(c) : Math.round(c * 10) / 10);
+    }
+    state.vals[m.k] = input.value;
+  });
+  state.units = next;
+  unitLabels(); progress(); save();
+}
+
+/* ── progress + autosave ── */
+let saveT = null, savedT = null;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    const s = $('#saved');
+    s.classList.add('show');
+    clearTimeout(savedT);
+    savedT = setTimeout(() => s.classList.remove('show'), 1400);
+  }, 300);
+}
+function progress(){
+  const total = MEASUREMENTS.length;
+  const done  = MEASUREMENTS.filter(m => state.vals[m.k]).length;
+  const stars = MEASUREMENTS.filter(m => m.star);
+  const starsDone = stars.filter(m => state.vals[m.k]).length;
+  $('#progLabel').textContent = `${done} of ${total} taken · ★ ${starsDone} of ${stars.length}`;
+  $('#progFill').style.width = (done / total * 100) + '%';
+  GROUPS.forEach(([gk]) => {
+    const ms = MEASUREMENTS.filter(m => m.g === gk);
+    const d  = ms.filter(m => state.vals[m.k]).length;
+    $(`[data-count="${gk}"]`).textContent = `${d}/${ms.length}`;
+  });
+}
+
+/* ── the card (clipboard handoff) ── */
+function buildCard(){
+  const name = $('#who').value.trim() || 'Unnamed';
+  const d = $('#when').value ? new Date($('#when').value + 'T12:00:00') : new Date();
+  const date = d.toLocaleDateString('en-US', { day:'numeric', month:'long', year:'numeric' });
+  const unitWord = state.units === 'in' ? 'inches' : 'centimeters';
+  let out = `MEASUREMENT CARD\n${name} · taken ${date} · all in ${unitWord}\n`;
+  GROUPS.forEach(([gk,, title]) => {
+    const rows = MEASUREMENTS.filter(m => m.g === gk && state.vals[m.k]);
+    if (!rows.length) return;
+    out += `\n${title.toUpperCase()}\n`;
+    rows.forEach(m => {
+      const unit = m.isWeight ? ' ' + W[state.units] : '';
+      out += `  ${(m.label + ' ').padEnd(24, '.')} ${state.vals[m.k]}${unit}\n`;
+    });
+  });
+  const notes = $('#noteBox').value.trim();
+  if (notes) out += `\nNOTES\n  ${notes.replace(/\n/g, '\n  ')}\n`;
+  out += `\nMethod: soft tape over fitted underwear, snug not tight.\nCircumferences parallel to the floor; lengths taken from a\nribbon tied at the natural waist. Body measurements only,\nno ease added. Height taken without shoes.\n`;
+  return out;
+}
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+async function copyCard(){
+  const text = buildCard();
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    ok = document.execCommand('copy');
+    ta.remove();
+  }
+  toast(ok ? 'Copied. Paste it straight to your tailor ✂' : 'Clipboard said no. Select and copy by hand, or print instead.');
+}
+
+/* ── wiring ── */
+function bind(){
+  MEASUREMENTS.forEach(m => {
+    const { row, input } = refs[m.k];
+    input.addEventListener('input', () => { state.vals[m.k] = input.value; progress(); save(); });
+    input.addEventListener('focus', () => { focusKey = m.k; paint(); });
+    input.addEventListener('blur',  () => { if (focusKey === m.k) focusKey = null; paint(); });
+    input.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const inputs = MEASUREMENTS.map(x => refs[x.k].input);
+      const next = inputs[inputs.indexOf(input) + 1];
+      if (next){ next.focus(); next.scrollIntoView({ block:'center', behavior:'smooth' }); }
+    });
+    row.addEventListener('mouseenter', () => { hoverKey = m.k; paint(); });
+    row.addEventListener('mouseleave', () => { hoverKey = null; paint(); });
+  });
+  $$('.fig .meas').forEach(g => {
+    g.addEventListener('mouseenter', () => { hoverKey = g.dataset.key; paint(); });
+    g.addEventListener('mouseleave', () => { hoverKey = null; paint(); });
+    g.addEventListener('click', () => {
+      const r = refs[g.dataset.key];
+      if (!r) return;
+      r.row.scrollIntoView({ block:'center', behavior:'smooth' });
+      r.input.focus({ preventScroll:true });
+    });
+  });
+
+  $('#who').addEventListener('input',  e => { state.name = e.target.value; save(); });
+  $('#when').addEventListener('input', e => { state.date = e.target.value; save(); });
+  $('#noteBox').addEventListener('input', e => { state.notes = e.target.value; save(); });
+  $('#uIn').addEventListener('click', () => setUnits('in'));
+  $('#uCm').addEventListener('click', () => setUnits('cm'));
+  $('#copyBtn').addEventListener('click', copyCard);
+  $('#printBtn').addEventListener('click', () => window.print());
+  $('#clearBtn').addEventListener('click', () => {
+    if (!confirm('Start over? This clears every measurement and the notes.')) return;
+    state.vals = {};
+    state.notes = '';
+    MEASUREMENTS.forEach(m => refs[m.k].input.value = '');
+    $('#noteBox').value = '';
+    progress(); save();
+    toast('Fresh card.');
+  });
+}
+
+/* ── boot ── */
+(function init(){
+  renderRows();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (saved && saved.v === 1) state = Object.assign(state, saved);
+  } catch {}
+  $('#who').value = state.name;
+  $('#when').value = state.date || new Date().toISOString().slice(0, 10);
+  state.date = $('#when').value;
+  $('#noteBox').value = state.notes;
+  MEASUREMENTS.forEach(m => { if (state.vals[m.k]) refs[m.k].input.value = state.vals[m.k]; });
+  unitLabels(); progress(); bind(); paint();
+  save();   // persist the autofilled date so a later session doesn't silently re-date the card
+})();
+</script>
+</body>
+</html>
