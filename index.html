@@ -72,12 +72,44 @@
   .sub b{ color:var(--ivory); font-weight:500 }
 
   /* ── meta row ────────────────────────────────────────── */
+  .book{ margin-bottom:28px; border-top:1px solid var(--line); padding-top:14px }
+  .book h2{ font:24px var(--serif); color:var(--gold-2) }
+  .book-columns{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 44px; margin:12px 0 16px }
+  .book h3{
+    font-size:11px; font-weight:600; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--muted); overflow-wrap:anywhere;
+  }
+  .book-list{ margin:5px 0 8px }
+  .book-row{
+    display:block; width:100%; padding:7px 0; border:0; background:none; cursor:pointer;
+    text-align:left; color:var(--ivory); font:18px/1.4 var(--serif); overflow-wrap:anywhere;
+  }
+  .book-row + .book-row{ border-top:1px solid var(--line) }
+  .book-row span{ display:block }
+  .book-row .untitled{ color:var(--muted) }
+  .book-row:hover, .book-row[aria-pressed="true"],
+  .book-row[aria-pressed="true"] .untitled{ color:var(--gold-2) }
+  .book-row .book-detail, .book-row .book-dates,
+  .book-status, .card-dates{ color:var(--muted); font:12px/1.5 var(--sans) }
+  .book-row .book-dates{ font-size:11px }
+  .book-actions{ display:flex; flex-wrap:wrap; gap:6px 16px }
+  .text-action{
+    background:none; border:0; padding:3px 0; color:var(--muted); cursor:pointer;
+    font:12px/1.5 var(--sans); text-align:left; text-decoration:underline;
+    text-underline-offset:.2em; overflow-wrap:anywhere;
+  }
+  .text-action:hover{ color:var(--gold-2) }
+  .book-status:empty{ display:none }
+  .book-status{ margin-top:5px }
+  .print-card{ display:none }
+  .card-dates{ flex-basis:100% }
+
   .meta{
     display:flex; flex-wrap:wrap; align-items:flex-end; gap:22px;
     border-top:1px solid var(--line); border-bottom:1px solid var(--line);
     padding:16px 2px; margin-bottom:26px;
   }
-  .field{ display:flex; flex-direction:column; gap:4px }
+  .field{ display:flex; flex-direction:column; gap:4px; max-width:100% }
   .field label{ font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--muted) }
   .field input{
     background:transparent; border:none; border-bottom:1px solid var(--line-2);
@@ -98,7 +130,7 @@
 
   .progress{ margin-left:auto; min-width:230px }
   .progress .label{
-    display:flex; justify-content:space-between; font-size:10px; letter-spacing:.22em;
+    display:flex; flex-wrap:wrap; gap:2px 10px; justify-content:space-between; font-size:10px; letter-spacing:.22em;
     text-transform:uppercase; color:var(--muted); margin-bottom:7px;
   }
   .progress .label .saved{ color:var(--gold-2); opacity:0; transition:opacity .4s; text-transform:none; letter-spacing:.05em }
@@ -264,6 +296,10 @@
   }
 
   /* ── print: ivory card / worksheet ───────────────────── */
+  @media (max-width:520px){
+    .book-columns{ grid-template-columns:minmax(0,1fr) }
+  }
+
   @media print{
     :root{
       --ink:#f7f1e3; --ink-2:#f7f1e3; --ink-3:#f0e8d5;
@@ -274,7 +310,9 @@
     body{ background:var(--ink) !important; background-image:none; font-size:10pt }
     body::before, body::after{ display:none }
     .page{ max-width:none; padding:0 }
-    .units, .unit-note, .progress, details.tips, .caption, .legend, .actions, .toast{ display:none !important }
+    .book, .card-dates, .print-in-header, .units, .unit-note, .progress, details.tips,
+    .caption, .legend, .actions, .toast{ display:none !important }
+    .print-card:not(:empty){ display:block; font:18pt var(--serif); overflow-wrap:anywhere }
     .meta{ border:none; padding:6px 0 }
     .stage{ display:block }
     .figure-panel{ position:static; width:62mm; margin:0 auto 4mm }
@@ -299,12 +337,42 @@
     <div class="eyebrow">Made to Measure</div>
     <h1>The <em>Fitting</em> Room</h1>
     <p class="sub">A complete tailoring measurement card, taken at home with a soft tape. Fill it in, then <b>copy the card</b> and hand it to whoever is making the clothes.</p>
+    <p class="print-card" id="printCard"></p>
   </header>
 
+  <section class="book" aria-labelledby="bookTitle">
+    <h2 id="bookTitle">Measure book</h2>
+    <div class="book-columns">
+      <section aria-labelledby="peopleTitle">
+        <h3 id="peopleTitle">People</h3>
+        <div class="book-list" id="peopleList"></div>
+        <div class="book-actions">
+          <button class="text-action" id="addPerson" type="button">Add a person</button>
+          <button class="text-action" id="removePerson" type="button"></button>
+        </div>
+      </section>
+      <section aria-labelledby="cardsTitle">
+        <h3 id="cardsTitle"></h3>
+        <div class="book-list" id="cardsList"></div>
+        <button class="text-action" id="newCard" type="button"></button>
+      </section>
+    </div>
+    <div class="book-actions">
+      <button class="text-action" id="exportBook" type="button">Save the book to a file</button>
+      <button class="text-action" id="openBook" type="button">Open a book file</button>
+      <input id="bookFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p class="book-status" id="bookStatus" role="status"></p>
+  </section>
+
   <div class="meta">
-    <div class="field">
+    <div class="field print-in-header">
       <label for="who">Measuring</label>
       <input id="who" type="text" value="" placeholder="Name" autocomplete="off">
+    </div>
+    <div class="field print-in-header">
+      <label for="cardLabel">Label</label>
+      <input id="cardLabel" type="text" placeholder="Spring fitting" autocomplete="off">
     </div>
     <div class="field">
       <label for="when">Date taken</label>
@@ -319,9 +387,10 @@
       <div class="unit-note">switching converts anything you've typed</div>
     </div>
     <div class="progress">
-      <div class="label"><span id="progLabel">0 of 29 taken</span><span class="saved" id="saved">saved ✓</span></div>
+      <div class="label"><span id="progLabel">0 of 29 taken</span><span class="saved" id="saved" role="status">saved ✓</span></div>
       <div class="tape"><div class="fill" id="progFill"></div></div>
     </div>
+    <p class="card-dates" id="cardDates"></p>
   </div>
 
   <details class="tips" open>
@@ -521,6 +590,7 @@
     <button class="btn primary" id="copyBtn" type="button">Copy the card</button>
     <button class="btn" id="printBtn" type="button">Print</button>
     <button class="btn ghost" id="clearBtn" type="button">Start over</button>
+    <button class="text-action" id="deleteCard" type="button">Delete this card</button>
     <a class="download" id="downloadPage" href="index.html" download="couturelf.html" hidden>Download this page</a>
   </div>
 
@@ -584,11 +654,12 @@ const GROUPS = [
   ['overall', 'V',   'Overall'],
 ];
 
-const STORE_KEY = 'fitting-room:v1';
+const STORE_KEY = 'couturelf:v2';
+const LEGACY_STORE_KEY = 'fitting-room:v1';
 const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
-let state = { v:1, units:'in', name:'', date:'', notes:'', vals:{} };
+let book, person, state;
 const refs = {};   // k -> { row, input }
 
 /* tiny DOM helper: el(tag, className, textContent) */
@@ -597,6 +668,273 @@ function el(tag, cls, text){
   if (cls) n.className = cls;
   if (text != null) n.textContent = text;
   return n;
+}
+
+/* ── measure book data ── */
+function localDay(now = new Date()){
+  const pad = n => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function newId(){
+  return globalThis.crypto?.randomUUID?.() ||
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+function newCard(units = 'in'){
+  const now = new Date();
+  const timestamp = now.toISOString();
+  return { id:newId(), label:'', date:localDay(now), units, notes:'', vals:{},
+    createdAt:timestamp, updatedAt:timestamp };
+}
+
+function newPerson(name = ''){
+  const card = newCard();
+  return { id:newId(), name, createdAt:card.createdAt, updatedAt:card.updatedAt,
+    cards:[card], lastCardId:card.id };
+}
+
+const measurementKeys = new Set(MEASUREMENTS.map(m => m.k));
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isText = value => typeof value === 'string';
+const isId = value => isText(value) && value.trim() !== '';
+const isUnits = value => value === 'in' || value === 'cm';
+const isDate = value => isText(value) && (value === '' ||
+  (/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value));
+const isTimestamp = value => isText(value) &&
+  Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+const isMeasurement = value => isText(value) && (value === '' ||
+  (/^-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) && Number.isFinite(Number(value))));
+
+function validCardFields(card){
+  return isUnits(card.units) && isDate(card.date) && isText(card.notes) && isRecord(card.vals) &&
+    Object.entries(card.vals).every(([key, value]) => measurementKeys.has(key) && isMeasurement(value));
+}
+
+function validEntries(items, validate){
+  return Array.isArray(items) && items.length > 0 &&
+    items.every(item => isRecord(item) && isId(item.id) &&
+      isTimestamp(item.createdAt) && isTimestamp(item.updatedAt) && validate(item)) &&
+    new Set(items.map(item => item.id)).size === items.length;
+}
+
+function validBook(data){
+  if (!isRecord(data) || data.v !== 2 || !isRecord(data.current) ||
+      !validEntries(data.people, entry => isText(entry.name) &&
+        validEntries(entry.cards, card => isText(card.label) && validCardFields(card)) &&
+        (entry.lastCardId === undefined || entry.cards.some(card => card.id === entry.lastCardId)))){
+    return false;
+  }
+  const selected = data.people.find(entry => entry.id === data.current.personId);
+  return !!selected?.cards.some(card => card.id === data.current.cardId);
+}
+
+// Set when a saved book exists but can't be read. The fresh book that
+// replaces it must never be written over it, so the original is copied to
+// its own key first; if even that fails, saving stays off for this visit.
+let bookNotice = '', saveBlocked = false;
+
+function setAsideUnreadable(raw){
+  try {
+    localStorage.setItem(`${STORE_KEY}:unreadable:${Date.now()}`, raw);
+    bookNotice = 'The saved book could not be read, so it was set aside untouched and a new one started.';
+  } catch {
+    saveBlocked = true;
+    bookNotice = 'The saved book could not be read. Nothing will be saved on this device until that is sorted out, so the old one stays safe.';
+  }
+}
+
+function loadBook(){
+  let legacy, saved = null;
+  try {
+    saved = localStorage.getItem(STORE_KEY);
+    if (saved === null) legacy = JSON.parse(localStorage.getItem(LEGACY_STORE_KEY));
+  } catch {}
+  if (saved !== null){
+    let data = null;
+    try { data = JSON.parse(saved); } catch {}
+    if (validBook(data)) return data;
+    setAsideUnreadable(saved);
+  }
+  const first = newPerson();
+  const card = first.cards[0];
+  if (isRecord(legacy) && legacy.v === 1){
+    first.name = isText(legacy.name) && legacy.name.trim() ? legacy.name : 'Unnamed';
+    if (isUnits(legacy.units)) card.units = legacy.units;
+    if (isDate(legacy.date)) card.date = legacy.date;
+    if (isText(legacy.notes)) card.notes = legacy.notes;
+    if (isRecord(legacy.vals)){
+      for (const [key, value] of Object.entries(legacy.vals)){
+        if (measurementKeys.has(key) && isMeasurement(value)) card.vals[key] = value;
+      }
+    }
+  }
+  return { v:2, people:[first], current:{ personId:first.id, cardId:card.id } };
+}
+
+function newestCards(entry){
+  return [...entry.cards].reverse().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+function mergeBook(incoming){
+  const peopleById = new Map(book.people.map(entry => [entry.id, entry]));
+  for (const entry of incoming.people){
+    const existing = peopleById.get(entry.id);
+    if (!existing){
+      book.people.push(entry);
+      continue;
+    }
+    if (entry.updatedAt > existing.updatedAt){
+      existing.name = entry.name;
+      existing.updatedAt = entry.updatedAt;
+    }
+    const cardsById = new Map(existing.cards.map(card => [card.id, card]));
+    for (const card of entry.cards){
+      const previous = cardsById.get(card.id);
+      if (!previous || card.updatedAt > previous.updatedAt) cardsById.set(card.id, card);
+    }
+    existing.cards = [...cardsById.values()];
+  }
+}
+
+/* ── measure book and editor ── */
+const shortDate = new Intl.DateTimeFormat('en-US', { month:'short', day:'numeric', year:'numeric' });
+const displayName = entry => entry.name.trim() || 'Unnamed';
+const displayLabel = card => card.label.trim() || 'Untitled card';
+const formatTimestamp = timestamp => shortDate.format(new Date(timestamp));
+
+function bookRow(id, title, detail, dates, selected, onClick, untitled = false){
+  const button = el('button', 'book-row');
+  button.type = 'button';
+  button.dataset.id = id;
+  button.setAttribute('aria-pressed', selected);
+  button.append(el('span', untitled ? 'untitled' : null, title), el('span', 'book-detail', detail));
+  if (dates) button.append(el('span', 'book-dates', dates));
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function renderBook(){
+  const focused = document.activeElement;
+  const list = focused?.closest('.book-list');
+  const focusedId = list && focused.dataset.id;
+  const name = displayName(person);
+  $('#peopleList').replaceChildren(...book.people.map(entry =>
+    bookRow(entry.id, displayName(entry),
+      `${entry.cards.length} ${entry.cards.length === 1 ? 'card' : 'cards'} · edited ${formatTimestamp(entry.updatedAt)}`,
+      '', entry === person, () => {
+        if (entry !== person) selectCard(entry, lastCard(entry));
+      })
+  ));
+  $('#cardsList').replaceChildren(...newestCards(person).map(card => {
+    const taken = card.date ? `taken ${shortDate.format(new Date(card.date + 'T12:00:00'))}` : 'No date taken';
+    const count = MEASUREMENTS.filter(m => card.vals[m.k]).length;
+    return bookRow(card.id, displayLabel(card), `${taken} · ${count} of ${MEASUREMENTS.length}`,
+      `made ${formatTimestamp(card.createdAt)} · edited ${formatTimestamp(card.updatedAt)}`,
+      card === state, () => {
+        if (card !== state) selectCard(person, card);
+      }, !card.label.trim());
+  }));
+  if (focusedId) [...list.children].find(row => row.dataset.id === focusedId)?.focus({ preventScroll:true });
+  $('#cardsTitle').textContent = `Cards for ${name}`;
+  $('#newCard').textContent = `New card for ${name}`;
+  $('#removePerson').textContent = `Remove ${name}`;
+  $('#cardDates').textContent =
+    `This card was made ${formatTimestamp(state.createdAt)} and last edited ${formatTimestamp(state.updatedAt)}.`;
+  $('#printCard').textContent = [person.name.trim(), state.label.trim()].filter(Boolean).join(' · ');
+}
+
+function lastCard(entry){
+  return entry.cards.find(card => card.id === entry.lastCardId) || newestCards(entry)[0];
+}
+
+function selectCard(entry, card){
+  person = entry;
+  state = card;
+  person.lastCardId = state.id;
+  book.current = { personId:person.id, cardId:state.id };
+  $('#who').value = person.name;
+  $('#cardLabel').value = state.label;
+  $('#when').value = state.date;
+  $('#noteBox').value = state.notes;
+  MEASUREMENTS.forEach(m => refs[m.k].input.value = state.vals[m.k] || '');
+  focusKey = hoverKey = null;
+  unitLabels(); progress(); paint(); renderBook();
+  return save();
+}
+
+function contentChanged(cardChanged = true){
+  const timestamp = new Date().toISOString();
+  person.updatedAt = timestamp;
+  if (cardChanged) state.updatedAt = timestamp;
+  renderBook();
+  save();
+}
+
+function bindBook(){
+  $('#addPerson').addEventListener('click', () => {
+    const entry = newPerson();
+    book.people.push(entry);
+    selectCard(entry, entry.cards[0]);
+    $('#who').focus();
+  });
+  $('#newCard').addEventListener('click', () => {
+    const card = newCard(state.units);
+    person.cards.push(card);
+    person.updatedAt = card.updatedAt;
+    selectCard(person, card);
+    $('#cardLabel').focus();
+  });
+  $('#deleteCard').addEventListener('click', () => {
+    if (!confirm(`Delete “${displayLabel(state)}” from ${displayName(person)}’s measure book?`)) return;
+    person.cards = person.cards.filter(card => card !== state);
+    if (!person.cards.length) person.cards.push(newCard(state.units));
+    person.updatedAt = new Date().toISOString();
+    selectCard(person, newestCards(person)[0]);
+  });
+  $('#removePerson').addEventListener('click', () => {
+    if (!confirm(`Remove ${displayName(person)} and all their measurement cards?`)) return;
+    book.people = book.people.filter(entry => entry !== person);
+    if (!book.people.length) book.people.push(newPerson());
+    selectCard(book.people[0], lastCard(book.people[0]));
+  });
+  $('#exportBook').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(book, null, 2)], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = el('a');
+    link.href = url;
+    link.download = `couturelf-book-${localDay()}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  const input = $('#bookFile');
+  const status = $('#bookStatus');
+  $('#openBook').addEventListener('click', () => {
+    status.textContent = '';
+    input.click();
+  });
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    let incoming;
+    try {
+      incoming = JSON.parse(await file.text());
+    } catch {
+      status.textContent = 'Could not read this file as a couturelf book.';
+      return;
+    }
+    if (!validBook(incoming)){
+      status.textContent = 'This file is not a couturelf book.';
+      return;
+    }
+    mergeBook(incoming);
+    const saved = selectCard(person, person.cards.find(card => card.id === state.id));
+    status.textContent = saved ? 'Book merged.' : 'Book merged, but it could not be saved on this device.';
+  });
 }
 
 /* ── render rows ── */
@@ -700,28 +1038,27 @@ function setUnits(next){
     state.vals[m.k] = input.value;
   });
   state.units = next;
-  unitLabels(); progress(); save();
+  unitLabels(); progress(); contentChanged();
 }
 
 /* ── progress + autosave ── */
-let saveT = null, savedT = null;
+let savedT = null;
 function save(){
-  clearTimeout(saveT);
-  saveT = setTimeout(() => {
-    const s = $('#saved');
-    clearTimeout(savedT);
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    } catch {
-      // Stays visible until a save works, so nobody loses a card unknowingly.
-      s.textContent = 'not saved on this device';
-      s.classList.add('show');
-      return;
-    }
+  const s = $('#saved');
+  clearTimeout(savedT);
+  s.classList.add('show');
+  try {
+    if (saveBlocked) throw new Error('saving is off for this visit');
+    localStorage.setItem(STORE_KEY, JSON.stringify(book));
+  } catch {
+    if (s.textContent !== 'not saved on this device') s.textContent = 'not saved on this device';
+    return false;
+  }
+  if (s.textContent !== 'saved ✓'){
     s.textContent = 'saved ✓';
-    s.classList.add('show');
-    savedT = setTimeout(() => s.classList.remove('show'), 1400);
-  }, 300);
+  }
+  savedT = setTimeout(() => s.classList.remove('show'), 1400);
+  return true;
 }
 function progress(){
   const total = MEASUREMENTS.length;
@@ -743,7 +1080,8 @@ function buildCard(){
   const d = $('#when').value ? new Date($('#when').value + 'T12:00:00') : new Date();
   const date = d.toLocaleDateString('en-US', { day:'numeric', month:'long', year:'numeric' });
   const unitWord = state.units === 'in' ? 'inches' : 'centimeters';
-  let out = `MEASUREMENT CARD\n${name} · taken ${date} · all in ${unitWord}\n`;
+  const label = state.label.trim();
+  let out = `MEASUREMENT CARD\n${[name, label, `taken ${date}`, `all in ${unitWord}`].filter(Boolean).join(' · ')}\n`;
   GROUPS.forEach(([gk,, title]) => {
     const rows = MEASUREMENTS.filter(m => m.g === gk && state.vals[m.k]);
     if (!rows.length) return;
@@ -786,9 +1124,14 @@ async function copyCard(){
 
 /* ── wiring ── */
 function bind(){
+  bindBook();
   MEASUREMENTS.forEach(m => {
     const { row, input } = refs[m.k];
-    input.addEventListener('input', () => { state.vals[m.k] = input.value; progress(); save(); });
+    input.addEventListener('input', () => {
+      if ((state.vals[m.k] || '') === input.value) return;
+      state.vals[m.k] = input.value;
+      progress(); contentChanged();
+    });
     input.addEventListener('focus', () => { focusKey = m.k; paint(); });
     input.addEventListener('blur',  () => { if (focusKey === m.k) focusKey = null; paint(); });
     input.addEventListener('keydown', e => {
@@ -811,20 +1154,30 @@ function bind(){
     });
   });
 
-  $('#who').addEventListener('input',  e => { state.name = e.target.value; save(); });
-  $('#when').addEventListener('input', e => { state.date = e.target.value; save(); });
-  $('#noteBox').addEventListener('input', e => { state.notes = e.target.value; save(); });
+  $('#who').addEventListener('input', e => {
+    if (person.name === e.target.value) return;
+    person.name = e.target.value;
+    contentChanged(false);
+  });
+  for (const [selector, key] of [['#cardLabel', 'label'], ['#when', 'date'], ['#noteBox', 'notes']]){
+    $(selector).addEventListener('input', e => {
+      if (state[key] === e.target.value) return;
+      state[key] = e.target.value;
+      contentChanged();
+    });
+  }
   $('#uIn').addEventListener('click', () => setUnits('in'));
   $('#uCm').addEventListener('click', () => setUnits('cm'));
   $('#copyBtn').addEventListener('click', copyCard);
   $('#printBtn').addEventListener('click', () => window.print());
   $('#clearBtn').addEventListener('click', () => {
     if (!confirm('Start over? This clears every measurement and the notes.')) return;
+    if (!state.notes && !Object.values(state.vals).some(Boolean)) return;
     state.vals = {};
     state.notes = '';
     MEASUREMENTS.forEach(m => refs[m.k].input.value = '');
     $('#noteBox').value = '';
-    progress(); save();
+    progress(); contentChanged();
     toast('Fresh card.');
   });
 }
@@ -832,19 +1185,11 @@ function bind(){
 /* ── boot ── */
 (function init(){
   renderRows();
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (saved && saved.v === 1) state = Object.assign(state, saved);
-  } catch {}
-  $('#who').value = state.name;
-  // Local calendar date (toISOString is UTC, which is already tomorrow on a US evening)
-  const now = new Date(), pad = n => String(n).padStart(2, '0');
-  $('#when').value = state.date || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  state.date = $('#when').value;
-  $('#noteBox').value = state.notes;
-  MEASUREMENTS.forEach(m => { if (state.vals[m.k]) refs[m.k].input.value = state.vals[m.k]; });
-  unitLabels(); progress(); bind(); paint();
-  save();   // persist the autofilled date so a later session doesn't silently re-date the card
+  book = loadBook();
+  const entry = book.people.find(entry => entry.id === book.current.personId);
+  bind();
+  selectCard(entry, entry.cards.find(card => card.id === book.current.cardId));
+  if (bookNotice) $('#bookStatus').textContent = bookNotice;
 })();
 
 if (location.protocol === 'http:' || location.protocol === 'https:'){

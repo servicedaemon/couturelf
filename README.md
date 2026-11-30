@@ -1,6 +1,6 @@
 # couturelf
 
-couturelf is a fitting-room measurement card for home sewists, people ordering custom clothes, tailors, and students. It guides you through 29 measurements with a figure that shows where to place the tape. You can work in inches or centimeters, add fit notes, and print a blank worksheet or a filled card.
+couturelf is a measure book for home sewists, people ordering custom clothes, tailors, and students. Keep a card for each fitting so you can come back to earlier measurements. A figure shows where to place the tape for all 29 measurements. Each card has its own label, date taken, fit notes, and choice of inches or centimeters. Print a blank worksheet or a filled card.
 
 **[Open couturelf](https://servicedaemon.github.io/couturelf/)**
 
@@ -10,7 +10,7 @@ The ten measurements marked ★ are the core set: if you only have time for ten,
 
 ## Use it online
 
-Open [servicedaemon.github.io/couturelf](https://servicedaemon.github.io/couturelf/). Grab a soft tape and ask someone to help you measure. Tap a line on the figure or select a row to see how to take that measurement. The card saves as you go when browser storage is available.
+Open [servicedaemon.github.io/couturelf](https://servicedaemon.github.io/couturelf/). Grab a soft tape and ask someone to help you measure. Tap a line on the figure or select a row to see how to take that measurement. The book saves as you go when browser storage is available. Select a person and a card in **Measure book**, or start a new card when it's time to measure again.
 
 ## Install it
 
@@ -23,13 +23,15 @@ Open the site online first so the browser can save a copy for offline use.
 
 ## Keep a copy on your computer
 
-Choose **Download this page** beside the card controls to save `couturelf.html`. Open that file in your browser any time, even offline. The download contains a blank tool. To keep the measurements you already entered, use **Copy the card** or **Print**.
+Choose **Download this page** beside the card controls to save `couturelf.html`. Open that file in your browser any time, even offline. The download starts with a blank book. To bring your saved people and cards with you, save a book file and open it in your downloaded copy.
 
 ## Privacy and backups
 
-Your measurements and fit notes stay in that browser's local storage. The app never sends them anywhere. The host only sees ordinary page requests.
+Names, measurement cards, and fit notes stay in that browser's local storage. The app never sends them anywhere. The host only sees ordinary page requests.
 
-Use **Copy the card** to paste a plain-text copy somewhere you can find it again, or use **Print** to keep a paper copy or save a PDF. Clearing site data erases the saved card. On iPhone and iPad, the home-screen app keeps its own card in storage separate from Safari. Autosave for a downloaded file depends on how your browser handles local files.
+Use **Save the book to a file** to back up all your people and cards. On another device or browser, choose **Open a book file** to add them to the book there. If the same card is in both books, the copy edited more recently wins. An older backup can bring back a card or person you deleted, so save a fresh backup after removing someone or deleting a card.
+
+Use **Copy the card** to share the current card as plain text, or **Print** to keep a paper copy or save a PDF. Clearing site data erases the saved book. On iPhone and iPad, the home-screen app keeps its own book in storage separate from Safari. Autosave for a downloaded file depends on how your browser handles local files.
 
 ## Development
 
